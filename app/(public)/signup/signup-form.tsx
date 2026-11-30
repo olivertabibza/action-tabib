@@ -45,7 +45,14 @@ const COPY = {
   },
 } as const;
 
-export function SignupForm({ type }: { type: SignupType | null }) {
+export function SignupForm({
+  type,
+  inviteCode,
+}: {
+  type: SignupType | null;
+  /** From an invite link (/invite/<code>); onboarding redeems it. */
+  inviteCode: string | null;
+}) {
   const copy = COPY[type ?? "none"];
   const router = useRouter();
 
@@ -81,7 +88,12 @@ export function SignupForm({ type }: { type: SignupType | null }) {
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback`,
-        ...(type ? { data: { intended_account: type } } : {}),
+        // Like the type, the invite code rides in user metadata so it survives
+        // the email-confirmation round trip; onboarding claims it.
+        data: {
+          ...(type ? { intended_account: type } : {}),
+          ...(inviteCode ? { invite_code: inviteCode } : {}),
+        },
       },
     });
 
@@ -240,6 +252,11 @@ export function SignupForm({ type }: { type: SignupType | null }) {
                 <h1>{copy.title}</h1>
               </CardTitle>
               <CardDescription>{copy.description}</CardDescription>
+              {inviteCode && (
+                <p className="mt-1 text-sm font-medium text-text-primary">
+                  You&rsquo;re joining with an invite.
+                </p>
+              )}
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">

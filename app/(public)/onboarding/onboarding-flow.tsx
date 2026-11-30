@@ -86,10 +86,12 @@ export function OnboardingFlow({
   userId,
   email,
   initialStep = "choose",
+  inviteCode = null,
 }: {
   userId: string;
   email: string;
   initialStep?: Step;
+  inviteCode?: string | null;
 }) {
   const [step, setStep] = useState<Step>(initialStep);
 
@@ -100,6 +102,7 @@ export function OnboardingFlow({
         <ProfessionalStep
           userId={userId}
           email={email}
+          inviteCode={inviteCode}
           onBack={() => setStep("choose")}
         />
       )}
@@ -190,10 +193,12 @@ function ChooseStep({ onSelect }: { onSelect: (step: Step) => void }) {
 function ProfessionalStep({
   userId,
   email,
+  inviteCode,
   onBack,
 }: {
   userId: string;
   email: string;
+  inviteCode: string | null;
   onBack: () => void;
 }) {
   const router = useRouter();
@@ -240,6 +245,19 @@ function ProfessionalStep({
         portfolioPaths.push(path);
       }
 
+      // Redeem the invite first: the profiles guard puts an applicant with a
+      // claimed invite into review and everyone else on the waitlist
+      // (supabase/invites.sql). A used or invalid code isn't an error here:
+      // they still apply, onto the waitlist, and /apply/pending says so.
+      if (inviteCode) {
+        const { data: claimMessage } = await supabase.rpc("claim_invite", {
+          p_code: inviteCode,
+        });
+        if (claimMessage) {
+          console.warn("[onboarding] Invite not redeemed:", claimMessage);
+        }
+      }
+
       const { error: insertError } = await supabase.from("profiles").insert({
         id: userId,
         email,
@@ -275,7 +293,11 @@ function ProfessionalStep({
     <>
       <StepHeader
         title="Tell us about your work"
-        subtitle="We review every application personally. Share a bit about what you do."
+        subtitle={
+          inviteCode
+            ? "You're joining with an invite. We review every application personally, so share a bit about what you do."
+            : "Professionals join Action by invite. Without one you'll go on the waitlist, and we'll review you as places open. Share a bit about what you do."
+        }
       />
 
       <form

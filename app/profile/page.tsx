@@ -8,6 +8,7 @@ import { LogoutButton } from "@/components/LogoutButton";
 import { AvatarUploader } from "@/components/AvatarUploader";
 import { AppearanceSetting } from "@/components/ThemeToggle";
 import { InstallAppLink } from "@/components/InstallAppLink";
+import { InvitesCard, type MyInvite } from "./invites-card";
 import {
   Card,
   CardContent,
@@ -63,6 +64,20 @@ export default async function ProfilePage() {
   const isProfessional = profile?.account_type === "professional";
   const isApprovedPro =
     isProfessional && profile?.application_status === "approved";
+
+  // Invite links (supabase/invites.sql): approved pros and admins, not demo
+  // guests.
+  const canInvite = (isApprovedPro || !!profile?.is_admin) && !user.is_anonymous;
+  let invites: MyInvite[] = [];
+  let invitesLeft: number | null = 0;
+  if (canInvite) {
+    const [{ data: list }, { data: left }] = await Promise.all([
+      supabase.rpc("my_invites"),
+      supabase.rpc("invites_left"),
+    ]);
+    invites = (list ?? []) as MyInvite[];
+    invitesLeft = left as number | null;
+  }
 
   // Work samples (public bucket — plain URLs, minted client-side in the
   // manager). Only professionals have these.
@@ -191,6 +206,25 @@ export default async function ProfilePage() {
             </CardHeader>
             <CardContent>
               <WorkSamplesManager userId={user.id} initial={workSamples} />
+            </CardContent>
+          </Card>
+        )}
+
+        {canInvite && (
+          <Card className="p-2">
+            <CardHeader>
+              <CardTitle className="text-xl">Invites</CardTitle>
+              <CardDescription>
+                Professionals join Action by invite. Send yours to people
+                you&rsquo;d vouch for.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <InvitesCard
+                userId={user.id}
+                initial={invites}
+                initialLeft={invitesLeft}
+              />
             </CardContent>
           </Card>
         )}

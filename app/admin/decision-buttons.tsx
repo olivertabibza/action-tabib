@@ -22,7 +22,7 @@ export function DecisionButtons({
   initialReason = "",
 }: {
   profileId: string;
-  current: ApplicationDecision;
+  current: ApplicationDecision | "waitlisted";
   /** The reason saved with the current decision, if any. */
   initialReason?: string;
 }) {
@@ -88,7 +88,7 @@ export function DecisionButtons({
             disabled={pending}
           >
             <RotateCcw className="size-4" />
-            Re-queue
+            {current === "waitlisted" ? "Move to review" : "Re-queue"}
           </Button>
         )}
       </div>

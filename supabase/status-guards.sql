@@ -7,9 +7,10 @@
 -- Run this in the Supabase SQL editor, AFTER marketplace.sql
 -- (profiles.application_status), admin.sql (is_admin, profiles.is_admin),
 -- content.sql + content-review.sql (events, articles), classes.sql,
--- platform-settings.sql (auto_approve_enabled) AND demo-guests.sql
--- (is_demo_guest, demo_mode_enabled, demo_guest_profile). Re-run it after
--- platform-settings.sql if you ran it before Phase 1b.
+-- platform-settings.sql (auto_approve_enabled), demo-guests.sql
+-- (is_demo_guest, demo_mode_enabled, demo_guest_profile) AND invites.sql
+-- (invited_pro_status). Re-run it after platform-settings.sql if you ran it
+-- before Phase 1b, and after invites.sql.
 --
 -- Why: RLS decides WHICH ROWS a caller may write, never WHICH COLUMNS. So
 --   * "Users can insert / update their own profile" let any signed-in user set
@@ -33,19 +34,27 @@
 -- as far as these triggers.
 --
 -- Auto-approve (Phase 1b): when an admin turns on the matching switch in
--- public.platform_settings, a NEW row skips review — a professional's profile
--- lands 'approved', a class/event/article lands 'published'. Consumers are
--- never auto-approved. Edits are unaffected: an author can still never move
--- the status of an existing row, switch or no switch.
+-- public.platform_settings, a NEW row skips review — an invited professional's
+-- profile lands 'approved', a class/event/article lands 'published'. Consumers
+-- are never auto-approved. Edits are unaffected: an author can still never
+-- move the status of an existing row, switch or no switch.
+--
+-- Invites (invites.sql): a professional applies with an invite or lands on the
+-- waitlist. invited_pro_status() decides: 'pending' (or 'approved' with the
+-- switch on) when they've claimed an invite, 'waitlisted' when not. The one
+-- move an owner's own UPDATE can make is off the waitlist, and only once
+-- they've claimed an invite (claim_invite).
 -- ============================================================================
 
 
 -- ── 1. profiles: is_admin, application_status, account_type ─────────────────
--- A new profile always starts as a non-admin, pending applicant — the same
--- values onboarding already sends, so the signup flow is unaffected — unless it
--- is a professional and the pro-applications switch is on. On UPDATE
--- all three columns are put back to their stored values; every other column
--- (display_name, headline, bio, …) stays editable by its owner.
+-- A new profile always starts as a non-admin. A consumer starts 'pending' (the
+-- value onboarding sends); a professional gets invited_pro_status(): 'pending'
+-- with a claimed invite ('approved' if the pro-applications switch is on),
+-- 'waitlisted' without one. On UPDATE all three columns are put back to their
+-- stored values, except that a waitlisted professional who has since claimed
+-- an invite moves into review; every other column (display_name, headline,
+-- bio, …) stays editable by its owner.
 --
 -- An anonymous caller (Supabase anonymous sign-in, from /demo) is a demo
 -- guest: its new profile is an approved professional named "Guest N" while
@@ -83,9 +92,8 @@ begin
       return new;
     end if;
     new.is_demo_guest := false;
-    if new.account_type = 'professional'
-       and public.auto_approve_enabled('pro_applications') then
-      new.application_status := 'approved';
+    if new.account_type = 'professional' then
+      new.application_status := public.invited_pro_status(new.id);
     else
       new.application_status := 'pending';
     end if;
@@ -94,6 +102,10 @@ begin
     new.application_status := old.application_status;
     new.account_type := old.account_type;
     new.is_demo_guest := old.is_demo_guest;
+    if old.account_type = 'professional'
+       and old.application_status = 'waitlisted' then
+      new.application_status := public.invited_pro_status(old.id);
+    end if;
   end if;
   return new;
 end;
