@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { TabIndicator } from "@/components/TabIndicator";
 import { LogoutButton } from "@/components/LogoutButton";
 import { Avatar } from "@/components/Avatar";
 import { type NavCounts } from "@/lib/nav-counts";
@@ -112,7 +113,7 @@ export function ProShell({
   return (
     <div className="flex w-full flex-1 flex-col">
       {/* Top bar: 68px, surface, 1px bottom border, 36px side padding. */}
-      <header className="sticky top-0 z-50 border-b border-border bg-surface">
+      <header className="sticky top-0 z-50 border-b border-border bg-surface pt-[env(safe-area-inset-top)]">
         <div className="flex h-[68px] items-center gap-[22px] px-9 max-lg:gap-3.5 max-sm:px-4">
           <Link
             href="/dashboard"
@@ -258,7 +259,7 @@ export function ProShell({
       </div>
 
       {/* Mobile bottom tab bar: 60px + home-indicator inset, 44px targets. */}
-      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-surface pb-[max(10px,env(safe-area-inset-bottom))] sm:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-surface pb-[max(10px,env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] sm:hidden">
         <div className="flex items-stretch">
           {mobileTabs.map(({ href, label, icon: Icon, countKey, countNoun }) => {
             const active = isActive(pathname, href);
@@ -277,9 +278,7 @@ export function ProShell({
                   active ? "text-accent" : "text-text-tertiary"
                 )}
               >
-                {active && (
-                  <span className="absolute top-0 h-[3px] w-[34px] rounded-b-[3px] bg-accent" />
-                )}
+                <TabIndicator active={active} />
                 <span className="relative">
                   <Icon className="size-[23px]" strokeWidth={1.5} />
                   {countKey && (

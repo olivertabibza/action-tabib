@@ -118,7 +118,7 @@ export function Nav({
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-surface">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-surface pt-[env(safe-area-inset-top)]">
       <nav className="mx-auto flex h-[68px] w-full max-w-[1320px] items-center justify-between px-4 sm:px-9">
         <Link
           href={authed ? "/home" : "/"}

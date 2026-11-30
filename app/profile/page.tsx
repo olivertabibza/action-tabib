@@ -7,6 +7,7 @@ import { signedPortfolioUrls } from "@/lib/portfolio";
 import { LogoutButton } from "@/components/LogoutButton";
 import { AvatarUploader } from "@/components/AvatarUploader";
 import { AppearanceSetting } from "@/components/ThemeToggle";
+import { InstallAppLink } from "@/components/InstallAppLink";
 import {
   Card,
   CardContent,
@@ -218,6 +219,7 @@ export default async function ProfilePage() {
                   <AppearanceSetting />
                 </div>
               </div>
+              <InstallAppLink className="self-start" />
             </CardContent>
           </Card>
         )}

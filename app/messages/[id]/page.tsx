@@ -97,7 +97,7 @@ export default async function ThreadPage({
     // Exactly one screen: below the 68px header and, on phones, above the 70px
     // tab bar, so the composer is always visible (audit PX F18). The message
     // list scrolls inside it.
-    <main className="flex h-[calc(100dvh-68px-70px-env(safe-area-inset-bottom))] flex-col px-4 py-4 sm:h-[calc(100dvh-68px)]">
+    <main className="flex h-[calc(100dvh-68px-70px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col px-4 py-4 sm:h-[calc(100dvh-68px-env(safe-area-inset-top))]">
       {/* Header */}
       <div className="flex items-center gap-3 border-b border-border pb-3">
         <Link

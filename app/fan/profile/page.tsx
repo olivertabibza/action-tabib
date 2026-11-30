@@ -9,6 +9,7 @@ import { viewerTimeZone } from "@/lib/datetime";
 import { Avatar } from "@/components/Avatar";
 import { AvatarUploader } from "@/components/AvatarUploader";
 import { AppearanceSetting } from "@/components/ThemeToggle";
+import { InstallAppLink } from "@/components/InstallAppLink";
 import { FanNameForm } from "./name-form";
 import { LogoutButton } from "@/components/LogoutButton";
 import { loadSavedItems, SavedList } from "@/app/explore/saved/saved-list";
@@ -91,6 +92,7 @@ export default async function FanProfilePage() {
       <div className="mt-3">
         <AppearanceSetting />
       </div>
+      <InstallAppLink className="mt-4" />
 
       {/* Upgrade prompt, below Saved (UX B-31): the fan's own things come first. Links to /for-creators, the established creator-application
           entry point. NOTE: the real consumer→pro upgrade flow is a separate future
