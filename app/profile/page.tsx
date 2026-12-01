@@ -8,6 +8,7 @@ import { LogoutButton } from "@/components/LogoutButton";
 import { AvatarUploader } from "@/components/AvatarUploader";
 import { AppearanceSetting } from "@/components/ThemeToggle";
 import { InstallAppLink } from "@/components/InstallAppLink";
+import { DeleteAccount } from "@/components/DeleteAccount";
 import { InvitesCard, type MyInvite } from "./invites-card";
 import {
   Card,
@@ -254,6 +255,14 @@ export default async function ProfilePage() {
                 </div>
               </div>
               <InstallAppLink className="self-start" />
+              <p className="text-sm text-muted-foreground">
+                <Link href="/privacy" className="hover:text-foreground hover:underline">Privacy</Link>
+                {" · "}
+                <Link href="/terms" className="hover:text-foreground hover:underline">Terms</Link>
+                {" · "}
+                <Link href="/support" className="hover:text-foreground hover:underline">Support</Link>
+              </p>
+              <DeleteAccount isPro={profile?.account_type === "professional"} />
             </CardContent>
           </Card>
         )}
