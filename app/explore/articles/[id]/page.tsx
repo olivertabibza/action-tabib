@@ -1,3 +1,4 @@
+import { ReportDialog } from "@/components/ReportDialog";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -176,6 +177,9 @@ export default async function ArticleDetailPage({
       <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
         {article.title}
       </h1>
+      {user && !isAuthor && (
+        <ReportDialog targetType="article" targetId={article.id} className="-ml-2 mt-1" />
+      )}
 
       <div className="mt-5 flex items-center gap-3">
         <Avatar

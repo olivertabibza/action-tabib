@@ -8,6 +8,8 @@ import { signedPortfolioUrls } from "@/lib/portfolio";
 import { disciplineLabel } from "@/lib/marketplace";
 import { Avatar } from "@/components/Avatar";
 import { MessageButton } from "@/app/messages/message-button";
+import { BlockButton } from "@/components/BlockButton";
+import { ReportDialog } from "@/components/ReportDialog";
 import { FollowButton } from "@/app/explore/(tab)/people/follow-button";
 import { FanFollowButton } from "@/app/fan/explore/follow-button";
 import {
@@ -134,6 +136,20 @@ export default async function PublicProfilePage({
   // own button: the pro one also posts to the Feed.
   const canFollow =
     !!user && user.id !== profile.id && (viewerIsApprovedPro || viewerIsFan);
+
+  // Report / Block (supabase/moderation.sql): any signed-in member, never on
+  // your own profile.
+  const canModerate = !!user && !user.is_anonymous && user.id !== profile.id;
+  let viewerBlocked = false;
+  if (canModerate) {
+    const { data: block } = await supabase
+      .from("blocks")
+      .select("blocked_id")
+      .eq("blocker_id", user.id)
+      .eq("blocked_id", profile.id)
+      .maybeSingle();
+    viewerBlocked = !!block;
+  }
   let isFollowing = false;
   if (canFollow) {
     const { data: follow } = await supabase
@@ -242,6 +258,17 @@ export default async function PublicProfilePage({
               initialFollowing={isFollowing}
             />
           )}
+        </div>
+      )}
+
+      {canModerate && (
+        <div className="mt-3 flex flex-wrap items-center gap-1">
+          <BlockButton
+            userId={profile.id}
+            name={profile.display_name}
+            initialBlocked={viewerBlocked}
+          />
+          <ReportDialog targetType="profile" targetId={profile.id} />
         </div>
       )}
 

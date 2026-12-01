@@ -9,6 +9,7 @@ import { AvatarUploader } from "@/components/AvatarUploader";
 import { AppearanceSetting } from "@/components/ThemeToggle";
 import { InstallAppLink } from "@/components/InstallAppLink";
 import { DeleteAccount } from "@/components/DeleteAccount";
+import { BlockedPeople } from "@/components/BlockedPeople";
 import { InvitesCard, type MyInvite } from "./invites-card";
 import {
   Card,
@@ -262,6 +263,7 @@ export default async function ProfilePage() {
                 {" · "}
                 <Link href="/support" className="hover:text-foreground hover:underline">Support</Link>
               </p>
+              <BlockedPeople />
               <DeleteAccount isPro={profile?.account_type === "professional"} />
             </CardContent>
           </Card>

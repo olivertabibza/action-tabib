@@ -11,6 +11,7 @@ import { AvatarUploader } from "@/components/AvatarUploader";
 import { AppearanceSetting } from "@/components/ThemeToggle";
 import { InstallAppLink } from "@/components/InstallAppLink";
 import { DeleteAccount } from "@/components/DeleteAccount";
+import { BlockedPeople } from "@/components/BlockedPeople";
 import { FanNameForm } from "./name-form";
 import { LogoutButton } from "@/components/LogoutButton";
 import { loadSavedItems, SavedList } from "@/app/explore/saved/saved-list";
@@ -101,7 +102,8 @@ export default async function FanProfilePage() {
         {" · "}
         <Link href="/support" className="hover:text-foreground hover:underline">Support</Link>
       </p>
-      <div className="mt-4 flex flex-col">
+      <div className="mt-4 flex flex-col gap-4">
+        <BlockedPeople />
         <DeleteAccount isPro={false} />
       </div>
 

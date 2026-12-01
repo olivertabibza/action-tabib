@@ -17,11 +17,18 @@ export default function SupportPage() {
         every message, usually within one business day.
       </p>
 
-      <h2>Report a person or content</h2>
+      <h2>Report or block someone</h2>
       <p>
-        Email us the link to the profile, post or message and tell us what
-        happened. We review reports promptly and remove anything that breaks
-        our <Link href="/terms">community rules</Link>.
+        Tap <strong>Report</strong> (the flag) on any profile, post, comment,
+        class, event, article or project, or in a message thread. We review
+        reports promptly and remove anything that breaks our{" "}
+        <Link href="/terms">community rules</Link>. You can also email us.
+      </p>
+      <p>
+        To stop someone contacting you, open their profile and tap{" "}
+        <strong>Block</strong>. You won&rsquo;t see each other&rsquo;s posts or
+        comments, and neither of you can message the other. Unblock any time
+        from your Profile.
       </p>
 
       <h2>Account help</h2>

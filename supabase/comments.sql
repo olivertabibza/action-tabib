@@ -77,11 +77,15 @@ $$;
 -- ── 3. Row Level Security ───────────────────────────────────────────────────
 alter table public.activity_comments enable row level security;
 
--- Read: exactly the events you can read.
+-- Read: exactly the events you can read, minus comments by anyone on either
+-- side of a block (moderation.sql; run it before this file).
 drop policy if exists "Read comments on visible events" on public.activity_comments;
 create policy "Read comments on visible events"
   on public.activity_comments for select
-  using (public.can_view_event(event_id));
+  using (
+    public.can_view_event(event_id)
+    and not public.is_blocked_between(auth.uid(), author_id)
+  );
 
 -- Write: only as yourself, only on events you can see, and a reply may only
 -- target a top-level comment (never another reply).

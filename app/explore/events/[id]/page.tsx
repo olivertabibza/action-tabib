@@ -1,3 +1,4 @@
+import { ReportDialog } from "@/components/ReportDialog";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -169,6 +170,9 @@ export default async function EventDetailPage({
       <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
         {event.title}
       </h1>
+      {user && !isHost && (
+        <ReportDialog targetType="event" targetId={event.id} className="-ml-2 mt-1" />
+      )}
 
       <div className="mt-6 flex flex-col gap-3 text-sm">
         <span className="inline-flex items-center gap-2">

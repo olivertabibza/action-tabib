@@ -1,3 +1,4 @@
+import { ReportDialog } from "@/components/ReportDialog";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -162,6 +163,9 @@ export default async function ProjectDetailPage({
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
               {project.title}
             </h1>
+            {!isOwner && (
+              <ReportDialog targetType="project" targetId={project.id} compact className="mt-1.5" />
+            )}
             {/* Copy link lives here, not on every browse card (UX B-06). */}
             <ShareButton path={`/projects/${project.id}`} title={project.title} />
           </div>

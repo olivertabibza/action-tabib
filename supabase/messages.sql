@@ -263,6 +263,10 @@ begin
   if not public.profile_is_approved_pro(p_other) then
     raise exception 'You can only message approved professionals.';
   end if;
+  -- moderation.sql: no new or reopened thread while either has blocked the other.
+  if public.is_blocked_between(v_me, p_other) then
+    raise exception 'You can''t message this person.';
+  end if;
 
   insert into public.conversations (user_a, user_b)
   values (least(v_me, p_other), greatest(v_me, p_other))
