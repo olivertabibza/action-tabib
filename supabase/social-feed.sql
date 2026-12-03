@@ -108,11 +108,15 @@ create policy "Unfollow your own"
 
 -- ── 5. RLS: activity_events ─────────────────────────────────────────────────
 
--- Your feed is yourself plus everyone you follow.
+-- Your feed is yourself plus everyone you follow, minus anyone on either side
+-- of a block (moderation.sql; run it before this file).
 drop policy if exists "Read self and followed activity" on public.activity_events;
 create policy "Read self and followed activity"
   on public.activity_events for select
-  using (actor_id = auth.uid() or public.is_following(actor_id));
+  using (
+    (actor_id = auth.uid() or public.is_following(actor_id))
+    and not public.is_blocked_between(auth.uid(), actor_id)
+  );
 
 -- Only an approved member can post, only as themselves, and only the two kinds
 -- that exist today. Future kinds stay write-blocked until their feature ships.

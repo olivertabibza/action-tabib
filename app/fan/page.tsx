@@ -1,3 +1,4 @@
+import { ReportDialog } from "@/components/ReportDialog";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Rss } from "lucide-react";
@@ -185,6 +186,8 @@ function FeedItem({
             </p>
           ) : null}
         </div>
+        {/* moderation.sql: fans can report posts too (App Store 1.2). */}
+        <ReportDialog targetType="post" targetId={event.id} compact className="-mr-1.5 -mt-1 shrink-0 self-start" />
       </div>
     </article>
   );

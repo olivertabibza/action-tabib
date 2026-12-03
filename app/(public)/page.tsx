@@ -317,8 +317,13 @@ export default async function Home() {
 
       {/* Footer */}
       <footer className="border-t border-border">
-        <div className="mx-auto flex w-full max-w-6xl justify-center px-4 py-8 text-sm text-muted-foreground sm:justify-start sm:px-6">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap justify-center gap-4 px-4 py-8 text-sm text-muted-foreground sm:justify-start sm:px-6">
           <span>© 2026 Action</span>
+          <span className="ml-auto flex gap-4">
+            <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
+            <Link href="/terms" className="hover:text-foreground">Terms</Link>
+            <Link href="/support" className="hover:text-foreground">Support</Link>
+          </span>
         </div>
       </footer>
     </main>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ReportDialog } from "@/components/ReportDialog";
 import { useRef, useState } from "react";
 import { Loader2, MessageSquare, Trash2 } from "lucide-react";
 
@@ -335,6 +336,9 @@ function CommentRow({
           <span>{timeAgo(comment.created_at)}</span>
         </div>
       </div>
+      {comment.author_id !== currentUserId && (
+        <ReportDialog targetType="comment" targetId={comment.id} compact className="shrink-0" />
+      )}
       {comment.author_id === currentUserId && (
         <Button
           type="button"

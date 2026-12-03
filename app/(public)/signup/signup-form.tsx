@@ -45,7 +45,14 @@ const COPY = {
   },
 } as const;
 
-export function SignupForm({ type }: { type: SignupType | null }) {
+export function SignupForm({
+  type,
+  inviteCode,
+}: {
+  type: SignupType | null;
+  /** From an invite link (/invite/<code>); onboarding redeems it. */
+  inviteCode: string | null;
+}) {
   const copy = COPY[type ?? "none"];
   const router = useRouter();
 
@@ -81,7 +88,12 @@ export function SignupForm({ type }: { type: SignupType | null }) {
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback`,
-        ...(type ? { data: { intended_account: type } } : {}),
+        // Like the type, the invite code rides in user metadata so it survives
+        // the email-confirmation round trip; onboarding claims it.
+        data: {
+          ...(type ? { intended_account: type } : {}),
+          ...(inviteCode ? { invite_code: inviteCode } : {}),
+        },
       },
     });
 
@@ -240,6 +252,11 @@ export function SignupForm({ type }: { type: SignupType | null }) {
                 <h1>{copy.title}</h1>
               </CardTitle>
               <CardDescription>{copy.description}</CardDescription>
+              {inviteCode && (
+                <p className="mt-1 text-sm font-medium text-text-primary">
+                  You&rsquo;re joining with an invite.
+                </p>
+              )}
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -298,6 +315,17 @@ export function SignupForm({ type }: { type: SignupType | null }) {
                 >
                   {loading ? "Creating account…" : copy.submit}
                 </Button>
+                <p className="text-center text-xs text-muted-foreground">
+                  By continuing, you agree to our{" "}
+                  <Link href="/terms" className="underline underline-offset-2 hover:text-foreground">
+                    Terms of Use
+                  </Link>{" "}
+                  and{" "}
+                  <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">
+                    Privacy Policy
+                  </Link>
+                  .
+                </p>
               </form>
 
               <p className="mt-6 text-center text-sm text-muted-foreground">

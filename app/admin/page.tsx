@@ -14,7 +14,8 @@ import { AdminSearch, sanitizeQuery, waitingLabel } from "./review-queue";
 
 export const metadata: Metadata = { title: "Applications · Admin" };
 
-const STATUSES = ["pending", "approved", "rejected"] as const;
+// "waitlisted": professionals who applied without an invite (supabase/invites.sql).
+const STATUSES = ["pending", "waitlisted", "approved", "rejected"] as const;
 type Status = (typeof STATUSES)[number];
 
 export default async function AdminApplicationsPage({
@@ -42,7 +43,8 @@ export default async function AdminApplicationsPage({
       `display_name.ilike.%${q}%,role.ilike.%${q}%,headline.ilike.%${q}%`
     );
   }
-  const { data: applicants, error } = await (status === "pending"
+  const { data: applicants, error } = await (status === "pending" ||
+  status === "waitlisted"
     ? query.order("created_at", { ascending: true })
     : query.order("display_name"));
   const now = new Date().getTime();
@@ -62,6 +64,21 @@ export default async function AdminApplicationsPage({
       r.id,
       r.email,
     ])
+  );
+
+  // Who invited each applicant (supabase/invites.sql). Admins read every invite
+  // and every profile.
+  const { data: inviteRows } = await supabase
+    .from("invites")
+    .select("claimed_by, inviter:profiles!invites_inviter_id_fkey(display_name)")
+    .in("claimed_by", (applicants ?? []).map((a) => a.id));
+  const invitedBy = new Map<string, string>(
+    (
+      (inviteRows ?? []) as unknown as {
+        claimed_by: string;
+        inviter: { display_name: string | null } | null;
+      }[]
+    ).map((r) => [r.claimed_by, r.inviter?.display_name || "a member"])
   );
 
   // Portfolio files live in a PRIVATE bucket; mint short-lived signed URLs.
@@ -134,12 +151,19 @@ export default async function AdminApplicationsPage({
                         {titleCase(a.role)}
                       </span>
                     )}
-                    {status === "pending" && a.created_at && (
-                      <span className="text-sm text-muted-foreground">
-                        {waitingLabel(a.created_at, now)}
-                      </span>
-                    )}
+                    {(status === "pending" || status === "waitlisted") &&
+                      a.created_at && (
+                        <span className="text-sm text-muted-foreground">
+                          {waitingLabel(a.created_at, now)}
+                        </span>
+                      )}
                   </div>
+
+                  {invitedBy.has(a.id) && (
+                    <p className="text-sm text-muted-foreground">
+                      Invited by {invitedBy.get(a.id)}
+                    </p>
+                  )}
 
                   {email && (
                     <a

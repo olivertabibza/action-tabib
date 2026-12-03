@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
+import { isInviteCode } from "@/lib/invites";
 import { OnboardingFlow } from "./onboarding-flow";
 
 export const metadata: Metadata = { title: "Set up your account" };
@@ -29,12 +30,17 @@ export default async function OnboardingPage() {
         ? "professional"
         : "choose";
 
+  // Set at signup from an invite link (/invite/<code>); redeemed just before
+  // the professional profile is created (supabase/invites.sql).
+  const invite = user.user_metadata?.invite_code;
+
   return (
     <main className="flex flex-1 flex-col items-center justify-center px-4 py-20">
       <OnboardingFlow
         userId={user.id}
         email={user.email ?? ""}
         initialStep={initialStep}
+        inviteCode={isInviteCode(invite) ? invite : null}
       />
     </main>
   );

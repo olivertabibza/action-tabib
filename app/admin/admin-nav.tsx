@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export async function AdminNav({
   active,
 }: {
-  active: "applications" | "projects" | "content" | "settings";
+  active: "applications" | "projects" | "content" | "reports" | "settings";
 }) {
   const supabase = await createClient();
   const pending = (table: "classes" | "events" | "articles") =>
@@ -18,7 +18,7 @@ export async function AdminNav({
       .from(table)
       .select("id", { count: "exact", head: true })
       .eq("status", "pending");
-  const [pros, classes, events, articles] = await Promise.all([
+  const [pros, classes, events, articles, reports] = await Promise.all([
     supabase
       .from("profiles")
       .select("id", { count: "exact", head: true })
@@ -27,10 +27,15 @@ export async function AdminNav({
     pending("classes"),
     pending("events"),
     pending("articles"),
+    supabase
+      .from("reports")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "open"),
   ]);
   const waiting: Partial<Record<typeof active, number>> = {
     applications: pros.count ?? 0,
     content: (classes.count ?? 0) + (events.count ?? 0) + (articles.count ?? 0),
+    reports: reports.count ?? 0,
   };
 
   const tabs = [
@@ -38,6 +43,7 @@ export async function AdminNav({
     // UX B-30: "Listings" was unclear; these are projects.
     { href: "/admin/projects", label: "Projects", key: "projects" },
     { href: "/admin/content", label: "Content", key: "content" },
+    { href: "/admin/reports", label: "Reports", key: "reports" },
     { href: "/admin/settings", label: "Settings", key: "settings" },
   ] as const;
 

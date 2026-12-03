@@ -1,3 +1,5 @@
+import { ReportDialog } from "@/components/ReportDialog";
+import { BlockButton } from "@/components/BlockButton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -122,6 +124,16 @@ export default async function ThreadPage({
             ) : null}
           </span>
         </Link>
+        {/* moderation.sql: report or block the other person from the thread. */}
+        <div className="ml-auto flex shrink-0 items-center">
+          <ReportDialog targetType="profile" targetId={otherId} compact />
+          <BlockButton
+            userId={otherId}
+            name={other?.display_name ?? null}
+            initialBlocked={false}
+            afterBlockHref="/messages"
+          />
+        </div>
       </div>
 
       {/* Messages, oldest→newest. Live: see thread-live.tsx. */}

@@ -1,3 +1,4 @@
+import { ReportDialog } from "@/components/ReportDialog";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -547,6 +548,9 @@ function FeedItem({
               {subtitle}
             </p>
           </div>
+          {event.actor_id !== currentUserId && (
+            <ReportDialog targetType="post" targetId={event.id} compact className="-mr-1.5 shrink-0" />
+          )}
         </div>
 
         {/* Every status_update renders in the design's single text-post shape:

@@ -35,6 +35,7 @@ export default async function PendingPage() {
   }
 
   const rejected = profile?.application_status === "rejected";
+  const waitlisted = profile?.application_status === "waitlisted";
   // The admin's reason, if they gave one (supabase/review-reasons.sql: only
   // the applicant and admins can read it).
   const reason =
@@ -66,6 +67,18 @@ export default async function PendingPage() {
                 </p>
               </div>
             )}
+          </>
+        ) : waitlisted ? (
+          <>
+            <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+              You&rsquo;re on the waitlist.
+            </h1>
+            <p className="mt-5 text-lg text-muted-foreground text-balance">
+              Industry professionals join Action by invite. We review the
+              waitlist as places open. If a member sends you an invite link,
+              open it while you&rsquo;re logged in and you&rsquo;ll move
+              straight into review.
+            </p>
           </>
         ) : (
           <>
